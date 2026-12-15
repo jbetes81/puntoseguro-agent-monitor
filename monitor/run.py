@@ -148,8 +148,20 @@ def main(argv=None):
     ap.add_argument("--datos", default=os.environ.get("MON_DATOS", "datos"))
     ap.add_argument("--silencios", default="silencios.json")
     ap.add_argument("--sin-slack", action="store_true")
+    ap.add_argument("--aviso-prueba", action="store_true", help="envía un mensaje de prueba a Slack y termina")
     a = ap.parse_args(argv)
     t = ahora()
+    if a.aviso_prueba:
+        if not os.environ.get("SLACK_WEBHOOK_URL"):
+            print("PRUEBA: falta el secreto SLACK_WEBHOOK_URL; no se ha enviado nada")
+            return 1
+        ej = dict(id="firma_jcs", ok=False, detalle="ESTO ES UNA PRUEBA: así llega un aviso cuando algo falla. No hay ningún fallo.",
+                  ms=0, evidencia={"url": checks.APP + "/.well-known/agent-card.json", "http": 200, "version": "prueba",
+                                   "cabeceras": {"etag": "W/\"ejemplo\""}})
+        ok = slack([":test_tube: *Prueba del monitor de agentes*\nSi lees esto, los avisos llegan a este canal.",
+                    texto("roto", ej, {"desde": iso(t)}, t)])
+        print("PRUEBA: mensaje enviado a Slack" if ok else "PRUEBA: Slack no ha aceptado el mensaje")
+        return 0 if ok else 1
     os.makedirs(os.path.join(a.datos, "registro"), exist_ok=True)
     ruta_estado = os.path.join(a.datos, "estado.json")
     estado = leer(ruta_estado, {})

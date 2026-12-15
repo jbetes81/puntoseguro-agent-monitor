@@ -9,6 +9,10 @@ on:
         description: "Vacío = lo que toque por hora. O: rapido,skill,diario"
         required: false
         default: ""
+      prueba:
+        description: "Enviar solo un aviso de prueba a Slack"
+        type: boolean
+        default: false
 
 concurrency:
   group: monitor
@@ -49,7 +53,12 @@ jobs:
       - name: Comprobar y avisar
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
-        run: python -m monitor.run --datos datos --grupos "${{ github.event.inputs.grupos }}"
+        run: |
+          if [ "${{ github.event.inputs.prueba }}" = "true" ]; then
+            python -m monitor.run --aviso-prueba
+          else
+            python -m monitor.run --datos datos --grupos "${{ github.event.inputs.grupos }}"
+          fi
 
       - name: Guardar estado y registro
         if: always()
