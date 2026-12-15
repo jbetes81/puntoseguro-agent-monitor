@@ -1,0 +1,53 @@
+{
+ "_dia_diario": "2026-12-15",
+ "_ts_diario": 1797353309,
+ "_turno_skill": 1997059,
+ "auth_md": {
+  "avisado": false,
+  "fallos": 0
+ },
+ "dir_a2aregistry": {
+  "avisado": false,
+  "fallos": 0
+ },
+ "dir_doubleagent": {
+  "avisado": false,
+  "fallos": 0
+ },
+ "errores_protocolo": {
+  "avisado": false,
+  "fallos": 0
+ },
+ "esquemas": {
+  "avisado": false,
+  "fallos": 0
+ },
+ "firma_jcs": {
+  "avisado": false,
+  "fallos": 0
+ },
+ "firma_sdk": {
+  "avisado": false,
+  "fallos": 0
+ },
+ "jwks": {
+  "avisado": false,
+  "fallos": 0
+ },
+ "skill_get_life_insurance_quote_details": {
+  "avisado": false,
+  "fallos": 0
+ },
+ "tarjeta_app": {
+  "avisado": false,
+  "fallos": 0
+ },
+ "tarjeta_www": {
+  "avisado": false,
+  "fallos": 0
+ },
+ "version": {
+  "avisado": false,
+  "fallos": 0
+ }
+}
