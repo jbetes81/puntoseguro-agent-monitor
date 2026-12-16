@@ -4,9 +4,10 @@
  "_turno_skill": 1997157,
  "_version": "3.19.1",
  "auth_md": {
-  "avisado": false,
+  "avisado": true,
+  "avisado_a": "2026-12-16T17:20:42Z",
   "desde": "2026-12-16T17:15:48Z",
-  "fallos": 1,
+  "fallos": 2,
   "ultimo": "auth.md responde HTTP 403 con 107 bytes"
  },
  "dir_a2aregistry": {
@@ -22,27 +23,31 @@
   "fallos": 0
  },
  "esquemas": {
-  "avisado": false,
+  "avisado": true,
+  "avisado_a": "2026-12-16T17:20:42Z",
   "desde": "2026-12-16T17:15:48Z",
-  "fallos": 1,
+  "fallos": 2,
   "ultimo": "el índice de esquemas responde HTTP 403"
  },
  "firma_jcs": {
-  "avisado": false,
+  "avisado": true,
+  "avisado_a": "2026-12-16T17:20:42Z",
   "desde": "2026-12-16T17:15:48Z",
-  "fallos": 1,
+  "fallos": 2,
   "ultimo": "sin tarjeta o sin claves no se puede verificar"
  },
  "firma_sdk": {
-  "avisado": false,
+  "avisado": true,
+  "avisado_a": "2026-12-16T17:20:42Z",
   "desde": "2026-12-16T17:15:48Z",
-  "fallos": 1,
+  "fallos": 2,
   "ultimo": "sin tarjeta o sin claves no se puede verificar"
  },
  "jwks": {
-  "avisado": false,
+  "avisado": true,
+  "avisado_a": "2026-12-16T17:20:42Z",
   "desde": "2026-12-16T17:15:48Z",
-  "fallos": 1,
+  "fallos": 2,
   "ultimo": "sin tarjeta no se puede comprobar el JWKS"
  },
  "skill_calculate_life_insurance_coverage": {
@@ -58,10 +63,11 @@
   "fallos": 0
  },
  "skill_list_health_insurance_quotes": {
-  "_ts": 1797441348,
-  "avisado": false,
+  "_ts": 1797441642,
+  "avisado": true,
+  "avisado_a": "2026-12-16T17:20:42Z",
   "desde": "2026-12-16T17:15:48Z",
-  "fallos": 1,
+  "fallos": 2,
   "ultimo": "la skill list_health_insurance_quotes devuelve error (HTTP 403, código -)"
  },
  "skill_list_life_insurance_quotes": {
@@ -69,21 +75,24 @@
   "fallos": 0
  },
  "tarjeta_app": {
-  "avisado": false,
+  "avisado": true,
+  "avisado_a": "2026-12-16T17:20:42Z",
   "desde": "2026-12-16T17:15:48Z",
-  "fallos": 1,
+  "fallos": 2,
   "ultimo": "la tarjeta de app responde HTTP 403"
  },
  "tarjeta_www": {
-  "avisado": false,
+  "avisado": true,
+  "avisado_a": "2026-12-16T17:20:42Z",
   "desde": "2026-12-16T17:15:48Z",
-  "fallos": 1,
+  "fallos": 2,
   "ultimo": "la tarjeta de www responde HTTP 403"
  },
  "version": {
-  "avisado": false,
+  "avisado": true,
+  "avisado_a": "2026-12-16T17:20:42Z",
   "desde": "2026-12-16T17:15:48Z",
-  "fallos": 1,
+  "fallos": 2,
   "ultimo": "sin tarjeta no se puede comprobar la versión"
  }
 }
