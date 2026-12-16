@@ -1,7 +1,7 @@
 {
  "_dia_diario": "2026-12-16",
  "_ts_diario": 1797407354,
- "_turno_skill": 1997130,
+ "_turno_skill": 1997131,
  "auth_md": {
   "avisado": false,
   "fallos": 0
@@ -35,6 +35,10 @@
   "fallos": 0
  },
  "skill_calculate_life_insurance_coverage": {
+  "avisado": false,
+  "fallos": 0
+ },
+ "skill_get_life_insurance_prices_by_age": {
   "avisado": false,
   "fallos": 0
  },
