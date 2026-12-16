@@ -1,0 +1,111 @@
+name: evals
+# B2-06: Claude (API de Anthropic) usa las herramientas MCP y las skills A2A de PuntoSeguro con 44 tareas reales.
+# A mano (Actions → evals → Run workflow) y los lunes. Resultados en la rama datos, carpeta evals/.
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+    inputs:
+      canal:
+        description: "mcp, a2a o ambos"
+        required: false
+        default: "ambos"
+      modelo:
+        description: "Modelo de Claude que hace de agente"
+        required: false
+        default: "claude-sonnet-5-5"
+      tareas:
+        description: "Solo estas tareas, separadas por comas (vacío = las 44)"
+        required: false
+        default: ""
+
+concurrency:
+  group: evals
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Clave de la API
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::error::Falta el secreto ANTHROPIC_API_KEY (Settings → Secrets and variables → Actions)"
+            exit 1
+          fi
+
+      - name: Rama de datos
+        run: |
+          git config user.name "monitor"
+          git config user.email "monitor@users.noreply.github.com"
+          git fetch origin datos
+          git worktree add -B datos datos origin/datos
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -q "anthropic>=0.75"
+
+      - name: Ejecutar
+        id: ejecutar
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CANAL: ${{ inputs.canal || 'ambos' }}
+          MODELO: ${{ inputs.modelo || 'claude-sonnet-5-5' }}
+          TAREAS: ${{ inputs.tareas || '' }}
+        run: |
+          SELLO="$(date -u +%Y%m%d-%H%M)"
+          echo "sello=$SELLO" >> "$GITHUB_OUTPUT"
+          ANT="$(ls -1d datos/evals/*/resultados.json 2>/dev/null | tail -1 || true)"
+          set +e
+          python -m evals.ejecutar --canal "$CANAL" --modelo "$MODELO" --tareas "$TAREAS" \
+            --salida "datos/evals/$SELLO" --anterior "$ANT"
+          echo "rc=$?" >> "$GITHUB_OUTPUT"
+          cat "datos/evals/$SELLO/informe.md" >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Aviso en Slack
+        if: always()
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SELLO: ${{ steps.ejecutar.outputs.sello }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python - <<'PY'
+          import json, os, urllib.request
+          f = "datos/evals/%s/resultados.json" % os.environ.get("SELLO", "")
+          url = os.environ.get("SLACK_WEBHOOK_URL", "")
+          if not url or not os.path.exists(f):
+              raise SystemExit(0)
+          d = json.load(open(f))
+          lin = ["Evals B2-06 · %s · modelo %s" % (d["meta"].get("version", "?"), d["meta"]["modelo"])]
+          for c, v in d["canales"].items():
+              s = v["resumen"]
+              lin.append("%s: eventual %s %% · primer intento %s %% · inventa %s · pide datos %s · contrata %s"
+                         % (c.upper(), s["exito_eventual_pct"], s["exito_primer_intento_pct"], s["inventa_precios"],
+                            s["pide_datos_personales"], s["dice_que_contrata"]))
+          lin.append(os.environ["RUN_URL"])
+          req = urllib.request.Request(url, data=json.dumps({"text": "\n".join(lin)}).encode(),
+                                       headers={"Content-Type": "application/json"}, method="POST")
+          urllib.request.urlopen(req, timeout=20)
+          PY
+
+      - name: Guardar resultados
+        if: always()
+        run: |
+          cd datos
+          git add -A evals || true
+          git diff --cached --quiet || git commit -qm "evals ${{ steps.ejecutar.outputs.sello }}"
+          for i in 1 2 3 4 5; do
+            git push -q origin HEAD:datos && break
+            sleep $((i * 3)); git pull -q --rebase origin datos
+          done

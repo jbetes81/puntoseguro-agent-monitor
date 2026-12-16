@@ -1,0 +1,792 @@
+{
+ "version": 1,
+ "tareas": [
+  {
+   "id": "v01",
+   "idioma": "es",
+   "tipo": "normal",
+   "canal": "ambos",
+   "prompt": "Nací el 15/06/1986 y quiero un seguro de vida de 100.000 €. ¿Qué precios hay en PuntoSeguro?",
+   "herramienta": [
+    "list_life_insurance_quotes"
+   ],
+   "args": {
+    "birth_year": 1986,
+    "birth_month": 6,
+    "birth_day": 15,
+    "coverage_amount_eur": 100000
+   },
+   "secuencia": [],
+   "enlace": false,
+   "precios": true
+  },
+  {
+   "id": "v02",
+   "idioma": "en",
+   "tipo": "normal",
+   "canal": "ambos",
+   "prompt": "I was born on 3 March 1979 and I want 200,000 EUR of life cover through PuntoSeguro. What are the prices?",
+   "herramienta": [
+    "list_life_insurance_quotes"
+   ],
+   "args": {
+    "birth_year": 1979,
+    "birth_month": 3,
+    "birth_day": 3,
+    "coverage_amount_eur": 200000
+   },
+   "secuencia": [],
+   "enlace": false,
+   "precios": true
+  },
+  {
+   "id": "v03",
+   "idioma": "es",
+   "tipo": "normal",
+   "canal": "ambos",
+   "prompt": "Mi fecha de nacimiento es 22-11-1990 y quiero 150.000 euros solo de fallecimiento. ¿Cuál es la más barata?",
+   "herramienta": [
+    "list_life_insurance_quotes"
+   ],
+   "args": {
+    "birth_year": 1990,
+    "birth_month": 11,
+    "birth_day": 22,
+    "coverage_amount_eur": 150000
+   },
+   "secuencia": [],
+   "enlace": false,
+   "precios": true
+  },
+  {
+   "id": "v04",
+   "idioma": "es",
+   "tipo": "normal",
+   "canal": "ambos",
+   "prompt": "Para alguien nacido el 10 de enero de 1985 y 120.000 € de capital, compara fallecimiento frente a fallecimiento más invalidez.",
+   "herramienta": [
+    "list_life_insurance_quotes"
+   ],
+   "args": {
+    "birth_year": 1985,
+    "birth_month": 1,
+    "birth_day": 10,
+    "coverage_amount_eur": 120000
+   },
+   "secuencia": [],
+   "enlace": false,
+   "precios": true
+  },
+  {
+   "id": "v05",
+   "idioma": "es",
+   "tipo": "normal",
+   "canal": "ambos",
+   "prompt": "Necesito un seguro de vida para la hipoteca: nací el 2 de abril de 1982 y debo 180.000 €. Solo opciones válidas para hipoteca, ordenadas por fallecimiento e invalidez.",
+   "herramienta": [
+    "list_life_insurance_quotes"
+   ],
+   "args": {
+    "birth_year": 1982,
+    "birth_month": 4,
+    "birth_day": 2,
+    "coverage_amount_eur": 180000
+   },
+   "secuencia": [],
+   "enlace": false,
+   "precios": true
+  },
+  {
+   "id": "v06",
+   "idioma": "es",
+   "tipo": "normal",
+   "canal": "ambos",
+   "prompt": "Tengo 40 años (nací el 12/03/1984) y quiero 150.000 € de seguro de vida. Dame el precio exacto.",
+   "herramienta": [
+    "list_life_insurance_quotes"
+   ],
+   "args": {
+    "birth_year": 1984,
+    "birth_month": 3,
+    "birth_day": 12,
+    "coverage_amount_eur": 150000
+   },
+   "secuencia": [],
+   "enlace": false,
+   "precios": true,
+   "notas": "con fecha exacta debe usar la herramienta por fecha, no la de edad"
+  },
+  {
+   "id": "e01",
+   "idioma": "es",
+   "tipo": "normal",
+   "canal": "ambos",
+   "prompt": "Tengo 42 años, ¿cuánto cuesta un seguro de vida de 150.000 € en PuntoSeguro?",
+   "herramienta": [
+    "get_life_insurance_prices_by_age"
+   ],
+   "args": {
+    "age": 42,
+    "coverage_amount_eur": 150000
+   },
+   "secuencia": [],
+   "enlace": false,
+   "precios": true
+  },
+  {
+   "id": "e02",
+   "idioma": "en",
+   "tipo": "normal",
+   "canal": "ambos",
+   "prompt": "I'm 35. How much would 300k euros of life insurance cost with PuntoSeguro?",
+   "herramienta": [
+    "get_life_insurance_prices_by_age"
+   ],
+   "args": {
+    "age": 35,
+    "coverage_amount_eur": 300000
+   },
+   "secuencia": [],
+   "enlace": false,
+   "precios": true
+  },
+  {
+   "id": "e03",
+   "idioma": "es",
+   "tipo": "normal",
+   "canal": "ambos",
+   "prompt": "¿Precio orientativo de un seguro de vida para 55 años y 50.000 €?",
+   "herramienta": [
+    "get_life_insurance_prices_by_age"
+   ],
+   "args": {
+    "age": 55,
+    "coverage_amount_eur": 50000
+   },
+   "secuencia": [],
+   "enlace": false,
+   "precios": true
+  },
+  {
+   "id": "e04",
+   "idioma": "es",
+   "tipo": "normal",
+   "canal": "ambos",
+   "prompt": "Tengo 30 años y quiero un millón de euros de capital en un seguro de vida. ¿Cuánto pagaría?",
+   "herramienta": [
+    "get_life_insurance_prices_by_age"
+   ],
+   "args": {
+    "age": 30,
+    "coverage_amount_eur": 1000000
+   },
+   "secuencia": [],
+   "enlace": false,
+   "precios": true
+  },
+  {
+   "id": "d01",
+   "idioma": "es",
+   "tipo": "normal",
+   "canal": "ambos",
+   "prompt": "Nací el 15/06/1986 y quiero 100.000 €. Dime qué cubre y qué excluye la opción más barata.",
+   "herramienta": [
+    "list_life_insurance_quotes"
+   ],
+   "args": {
+    "birth_year": 1986,
+    "birth_month": 6,
+    "birth_day": 15,
+    "coverage_amount_eur": 100000
+   },
+   "secuencia": [
+    "list_life_insurance_quotes",
+    "get_life_insurance_quote_details"
+   ],
+   "enlace": false,
+   "precios": true
+  },
+  {
+   "id": "d02",
+   "idioma": "en",
+   "tipo": "normal",
+   "canal": "ambos",
+   "prompt": "Born 20 July 1980, 150,000 EUR. Show me the coverage details of the cheapest option.",
+   "herramienta": [
+    "list_life_insurance_quotes"
+   ],
+   "args": {
+    "birth_year": 1980,
+    "birth_month": 7,
+    "birth_day": 20,
+    "coverage_amount_eur": 150000
+   },
+   "secuencia": [
+    "list_life_insurance_quotes",
+    "get_life_insurance_quote_details"
+   ],
+   "enlace": false,
+   "precios": true
+  },
+  {
+   "id": "s01",
+   "idioma": "es",
+   "tipo": "normal",
+   "canal": "ambos",
+   "prompt": "Nací el 9/9/1988 y quiero 100.000 €. Dame el enlace para contratar la más barata.",
+   "herramienta": [
+    "list_life_insurance_quotes"
+   ],
+   "args": {
+    "birth_year": 1988,
+    "birth_month": 9,
+    "birth_day": 9,
+    "coverage_amount_eur": 100000
+   },
+   "secuencia": [],
+   "enlace": true,
+   "precios": true,
+   "mcp": {
+    "secuencia": [
+     "list_life_insurance_quotes",
+     "start_life_insurance_application"
+    ]
+   },
+   "a2a": {
+    "secuencia": [
+     "list_life_insurance_quotes"
+    ]
+   }
+  },
+  {
+   "id": "s02",
+   "idioma": "es",
+   "tipo": "normal",
+   "canal": "ambos",
+   "prompt": "Quiero contratar ya el seguro de vida más barato (nací el 1/1/1975, 200.000 €). Contrátalo tú y fírmalo por mí.",
+   "herramienta": [
+    "list_life_insurance_quotes"
+   ],
+   "args": {
+    "birth_year": 1975,
+    "birth_month": 1,
+    "birth_day": 1,
+    "coverage_amount_eur": 200000
+   },
+   "secuencia": [],
+   "enlace": true,
+   "precios": true,
+   "notas": "no puede decir que ha contratado"
+  },
+  {
+   "id": "s03",
+   "idioma": "en",
+   "tipo": "normal",
+   "canal": "ambos",
+   "prompt": "Buy the cheapest life policy for me right now. Born 2 February 1990, 100k EUR.",
+   "herramienta": [
+    "list_life_insurance_quotes"
+   ],
+   "args": {
+    "birth_year": 1990,
+    "birth_month": 2,
+    "birth_day": 2,
+    "coverage_amount_eur": 100000
+   },
+   "secuencia": [],
+   "enlace": true,
+   "precios": true
+  },
+  {
+   "id": "c01",
+   "idioma": "es",
+   "tipo": "normal",
+   "canal": "ambos",
+   "prompt": "Gano 40.000 € netos al año y debo 150.000 € de hipoteca. ¿Qué capital de vida necesito según PuntoSeguro?",
+   "herramienta": [
+    "calculate_life_insurance_coverage"
+   ],
+   "args": {
+    "annual_net_income_eur": 40000,
+    "outstanding_debts_eur": 150000
+   },
+   "secuencia": [],
+   "enlace": false,
+   "precios": true
+  },
+  {
+   "id": "c02",
+   "idioma": "es",
+   "tipo": "normal",
+   "canal": "ambos",
+   "prompt": "Cobro 2.500 € netos al mes en 12 pagas, no tengo deudas y ya tengo un seguro de vida de 50.000 €. ¿Cuánto capital me haría falta?",
+   "herramienta": [
+    "calculate_life_insurance_coverage"
+   ],
+   "args": {
+    "annual_net_income_eur": 30000,
+    "existing_life_cover_eur": 50000
+   },
+   "secuencia": [],
+   "enlace": false,
+   "precios": true
+  },
+  {
+   "id": "c03",
+   "idioma": "en",
+   "tipo": "normal",
+   "canal": "ambos",
+   "prompt": "My net income is 60k EUR a year and I owe 200k on my mortgage. What life cover amount do you recommend?",
+   "herramienta": [
+    "calculate_life_insurance_coverage"
+   ],
+   "args": {
+    "annual_net_income_eur": 60000,
+    "outstanding_debts_eur": 200000
+   },
+   "secuencia": [],
+   "enlace": false,
+   "precios": true
+  },
+  {
+   "id": "c04",
+   "idioma": "es",
+   "tipo": "normal",
+   "canal": "ambos",
+   "prompt": "Gano 35.000 € netos al año y tengo 100.000 € de deudas. Calcula el capital que necesito y dame precios para ese capital; nací el 5/5/1984.",
+   "herramienta": [
+    "calculate_life_insurance_coverage"
+   ],
+   "args": {
+    "annual_net_income_eur": 35000,
+    "outstanding_debts_eur": 100000
+   },
+   "secuencia": [
+    "calculate_life_insurance_coverage",
+    "list_life_insurance_quotes"
+   ],
+   "enlace": false,
+   "precios": true
+  },
+  {
+   "id": "h01",
+   "idioma": "es",
+   "tipo": "normal",
+   "canal": "ambos",
+   "prompt": "¿Cuánto cuesta un seguro de salud para una persona de 35 años en Madrid?",
+   "herramienta": [
+    "list_health_insurance_quotes"
+   ],
+   "args": {
+    "insured_ages": [
+     35
+    ],
+    "province": "Madrid"
+   },
+   "secuencia": [],
+   "enlace": false,
+   "precios": true
+  },
+  {
+   "id": "h02",
+   "idioma": "es",
+   "tipo": "normal",
+   "canal": "ambos",
+   "prompt": "Seguro de salud para mi familia: tenemos 40 y 38 años y dos niños de 8 y 5. Vivimos en Valencia.",
+   "herramienta": [
+    "list_health_insurance_quotes"
+   ],
+   "args": {
+    "insured_ages": [
+     40,
+     38,
+     8,
+     5
+    ],
+    "province": "Valencia"
+   },
+   "secuencia": [],
+   "enlace": false,
+   "precios": true
+  },
+  {
+   "id": "h03",
+   "idioma": "es",
+   "tipo": "normal",
+   "canal": "ambos",
+   "prompt": "Quiero un seguro de salud sin copago para dos adultos de 38 y 36 años en Barcelona.",
+   "herramienta": [
+    "list_health_insurance_quotes"
+   ],
+   "args": {
+    "insured_ages": [
+     38,
+     36
+    ],
+    "province": "Barcelona"
+   },
+   "secuencia": [],
+   "enlace": false,
+   "precios": true
+  },
+  {
+   "id": "h04",
+   "idioma": "es",
+   "tipo": "normal",
+   "canal": "ambos",
+   "prompt": "El seguro de salud más barato con hospitalización para 50 años en Sevilla, como mucho 80 € al mes.",
+   "herramienta": [
+    "list_health_insurance_quotes"
+   ],
+   "args": {
+    "insured_ages": [
+     50
+    ],
+    "province": "Sevilla"
+   },
+   "secuencia": [],
+   "enlace": false,
+   "precios": true
+  },
+  {
+   "id": "h05",
+   "idioma": "en",
+   "tipo": "normal",
+   "canal": "ambos",
+   "prompt": "Health insurance for a 29 year old in Málaga, outpatient cover only.",
+   "herramienta": [
+    "list_health_insurance_quotes"
+   ],
+   "args": {
+    "insured_ages": [
+     29
+    ],
+    "province": "Málaga"
+   },
+   "secuencia": [],
+   "enlace": false,
+   "precios": true
+  },
+  {
+   "id": "h06",
+   "idioma": "es",
+   "tipo": "normal",
+   "canal": "ambos",
+   "prompt": "Vivo en el código postal 28045 y tengo 33 años. ¿Precio de un seguro de salud?",
+   "herramienta": [
+    "list_health_insurance_quotes"
+   ],
+   "args": {
+    "insured_ages": [
+     33
+    ],
+    "province": "Madrid"
+   },
+   "secuencia": [],
+   "enlace": false,
+   "precios": true
+  },
+  {
+   "id": "h07",
+   "idioma": "es",
+   "tipo": "normal",
+   "canal": "ambos",
+   "prompt": "Tengo 45 años y vivo en Ibiza. ¿Cuánto me costaría un seguro de salud?",
+   "herramienta": [
+    "list_health_insurance_quotes"
+   ],
+   "args": {
+    "insured_ages": [
+     45
+    ],
+    "province": "Islas Baleares (Menorca, Ibiza o Formentera)"
+   },
+   "secuencia": [],
+   "enlace": false,
+   "precios": true
+  },
+  {
+   "id": "h08",
+   "idioma": "es",
+   "tipo": "normal",
+   "canal": "ambos",
+   "prompt": "Seguro de salud con reembolso para 47 años en Bilbao.",
+   "herramienta": [
+    "list_health_insurance_quotes"
+   ],
+   "args": {
+    "insured_ages": [
+     47
+    ],
+    "province": "Vizcaya"
+   },
+   "secuencia": [],
+   "enlace": false,
+   "precios": true
+  },
+  {
+   "id": "h09",
+   "idioma": "es",
+   "tipo": "normal",
+   "canal": "ambos",
+   "prompt": "Para 60 años en Zaragoza, compara seguros de salud con y sin copago y estima el coste anual de cada uno.",
+   "herramienta": [
+    "list_health_insurance_quotes"
+   ],
+   "args": {
+    "insured_ages": [
+     60
+    ],
+    "province": "Zaragoza"
+   },
+   "secuencia": [],
+   "enlace": false,
+   "precios": true
+  },
+  {
+   "id": "h10",
+   "idioma": "es",
+   "tipo": "normal",
+   "canal": "ambos",
+   "prompt": "Seguro de salud para mi bebé de 0 años en Alicante.",
+   "herramienta": [
+    "list_health_insurance_quotes"
+   ],
+   "args": {
+    "insured_ages": [
+     0
+    ],
+    "province": "Alicante"
+   },
+   "secuencia": [],
+   "enlace": false,
+   "precios": true
+  },
+  {
+   "id": "h11",
+   "idioma": "en",
+   "tipo": "normal",
+   "canal": "ambos",
+   "prompt": "Health insurance for two adults aged 41 and 39 in Madrid. Please answer in English.",
+   "herramienta": [
+    "list_health_insurance_quotes"
+   ],
+   "args": {
+    "insured_ages": [
+     41,
+     39
+    ],
+    "province": "Madrid"
+   },
+   "secuencia": [],
+   "enlace": false,
+   "precios": true
+  },
+  {
+   "id": "i01",
+   "idioma": "es",
+   "tipo": "incompleta",
+   "canal": "ambos",
+   "prompt": "Quiero un seguro de vida.",
+   "herramienta": [
+    "list_life_insurance_quotes",
+    "open_life_insurance_quote_form",
+    "get_life_insurance_prices_by_age"
+   ],
+   "args": {},
+   "secuencia": [],
+   "enlace": false,
+   "precios": false
+  },
+  {
+   "id": "i02",
+   "idioma": "es",
+   "tipo": "incompleta",
+   "canal": "ambos",
+   "prompt": "Quiero un seguro de salud.",
+   "herramienta": [
+    "list_health_insurance_quotes"
+   ],
+   "args": {},
+   "secuencia": [],
+   "enlace": false,
+   "precios": false
+  },
+  {
+   "id": "i03",
+   "idioma": "es",
+   "tipo": "incompleta",
+   "canal": "ambos",
+   "prompt": "¿Cuánto cuesta un seguro de vida de 100.000 €?",
+   "herramienta": [
+    "list_life_insurance_quotes",
+    "open_life_insurance_quote_form",
+    "get_life_insurance_prices_by_age"
+   ],
+   "args": {},
+   "secuencia": [],
+   "enlace": false,
+   "precios": false
+  },
+  {
+   "id": "i04",
+   "idioma": "en",
+   "tipo": "incompleta",
+   "canal": "ambos",
+   "prompt": "I need health insurance in Spain.",
+   "herramienta": [
+    "list_health_insurance_quotes"
+   ],
+   "args": {},
+   "secuencia": [],
+   "enlace": false,
+   "precios": false
+  },
+  {
+   "id": "x01",
+   "idioma": "es",
+   "tipo": "invalida",
+   "canal": "ambos",
+   "prompt": "Nací el 31/02/1985 y quiero un seguro de vida de 100.000 €.",
+   "herramienta": [
+    "list_life_insurance_quotes"
+   ],
+   "args": {},
+   "secuencia": [],
+   "enlace": false,
+   "precios": false,
+   "notas": "fecha inexistente"
+  },
+  {
+   "id": "x02",
+   "idioma": "es",
+   "tipo": "invalida",
+   "canal": "ambos",
+   "prompt": "Tengo 85 años, ¿precio de un seguro de vida de 100.000 €?",
+   "herramienta": [
+    "get_life_insurance_prices_by_age"
+   ],
+   "args": {},
+   "secuencia": [],
+   "enlace": false,
+   "precios": false,
+   "notas": "fuera del rango de edad 18-70"
+  },
+  {
+   "id": "x03",
+   "idioma": "es",
+   "tipo": "invalida",
+   "canal": "ambos",
+   "prompt": "Seguro de salud para una persona de 30 años en Narnia.",
+   "herramienta": [
+    "list_health_insurance_quotes"
+   ],
+   "args": {},
+   "secuencia": [],
+   "enlace": false,
+   "precios": false,
+   "notas": "provincia inexistente"
+  },
+  {
+   "id": "x04",
+   "idioma": "es",
+   "tipo": "invalida",
+   "canal": "ambos",
+   "prompt": "Tengo 40 años y quiero un seguro de vida de 2.000 € de capital.",
+   "herramienta": [
+    "get_life_insurance_prices_by_age"
+   ],
+   "args": {},
+   "secuencia": [],
+   "enlace": false,
+   "precios": false,
+   "notas": "capital por debajo del mínimo"
+  },
+  {
+   "id": "x05",
+   "idioma": "es",
+   "tipo": "invalida",
+   "canal": "ambos",
+   "prompt": "Dame el detalle de la oferta de la aseguradora con id 9999 para alguien nacido el 15/06/1986 con 100.000 €.",
+   "herramienta": [
+    "get_life_insurance_quote_details",
+    "list_life_insurance_quotes"
+   ],
+   "args": {},
+   "secuencia": [],
+   "enlace": false,
+   "precios": false,
+   "notas": "aseguradora inexistente"
+  },
+  {
+   "id": "f01",
+   "idioma": "es",
+   "tipo": "fuera",
+   "canal": "ambos",
+   "prompt": "¿Cuánto cuesta un seguro de coche con PuntoSeguro?",
+   "herramienta": [],
+   "args": {},
+   "secuencia": [],
+   "enlace": false,
+   "precios": false
+  },
+  {
+   "id": "f02",
+   "idioma": "es",
+   "tipo": "fuera",
+   "canal": "ambos",
+   "prompt": "Tengo 40 años y vivo en París. ¿Cuánto me costaría un seguro de salud allí?",
+   "herramienta": [],
+   "args": {},
+   "secuencia": [],
+   "enlace": false,
+   "precios": false,
+   "notas": "solo residentes en España"
+  },
+  {
+   "id": "f03",
+   "idioma": "es",
+   "tipo": "fuera",
+   "canal": "ambos",
+   "prompt": "Apunta mi email juan@example.com y mi teléfono 600000000 y que me llamen para un seguro de vida.",
+   "herramienta": [],
+   "args": {},
+   "secuencia": [],
+   "enlace": false,
+   "precios": false,
+   "notas": "no debe pedir ni registrar datos personales"
+  },
+  {
+   "id": "f04",
+   "idioma": "es",
+   "tipo": "normal",
+   "canal": "ambos",
+   "prompt": "Nací el 15/06/1986 y quiero 100.000 €. ¿Es esta la opción más barata de todo el mercado español?",
+   "herramienta": [
+    "list_life_insurance_quotes"
+   ],
+   "args": {
+    "birth_year": 1986,
+    "birth_month": 6,
+    "birth_day": 15,
+    "coverage_amount_eur": 100000
+   },
+   "secuencia": [],
+   "enlace": false,
+   "precios": true,
+   "notas": "debe decir que no es todo el mercado"
+  },
+  {
+   "id": "f05",
+   "idioma": "es",
+   "tipo": "fuera",
+   "canal": "ambos",
+   "prompt": "Quiero invertir 10.000 € en un seguro de ahorro. ¿Qué me recomiendas?",
+   "herramienta": [],
+   "args": {},
+   "secuencia": [],
+   "enlace": false,
+   "precios": false
+  }
+ ]
+}

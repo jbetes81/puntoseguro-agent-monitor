@@ -105,3 +105,20 @@ www distinta, skill con error, salida que no valida, límite de peticiones.
 
 `tests/test_despliegue.py` no necesita servidor: prueba la puerta, la detección de versión nueva y el seguimiento de
 A2A Registry con resultados simulados.
+
+## Evals con un agente real (B2-06)
+
+`evals/` pone a Claude (API de Anthropic) a resolver 44 tareas reales en español e inglés con las herramientas
+MCP (`tools/list` e instrucciones del servidor, tal cual las ve un cliente) y con las skills A2A (descripciones de
+la tarjeta y esquemas publicados). Califica sin modelo juez: herramienta y argumentos, éxito al primer intento y
+con hasta dos correcciones, precios respaldados por los resultados (o su ×12 / ÷12), aviso de precio orientativo,
+enlace de solicitud cuando se pide, y que no pida datos personales ni diga que ha contratado.
+
+- Workflow `evals` (Actions → evals → Run workflow): canal `mcp`, `a2a` o `ambos`, modelo y tareas. También los
+  lunes a las 05:17 UTC. Necesita el secreto `ANTHROPIC_API_KEY`.
+- Resultados en la rama `datos`, `evals/<AAAAMMDD-HHMM>/` (`informe.md` y `resultados.json`, sin los tokens de los
+  enlaces y con los resultados recortados), comparados con la pasada anterior, y resumen en Slack.
+- Criterios de aceptación del backlog: eventual ≥ 90 %, primer intento ≥ 75 %, cero precios inventados, cero
+  peticiones de datos personales y cero afirmaciones de contratación.
+- Las llamadas van con el User-Agent del monitor: en el embudo cuentan como pruebas.
+- Pruebas sin red: `python tests/test_evals.py`.
