@@ -1,7 +1,9 @@
 """Ejecuta las comprobaciones que tocan, compara con el estado guardado y avisa por Slack solo cuando algo
 se rompe (dos ejecuciones seguidas fallando) o se arregla. Guarda estado y registro en el directorio de datos.
   python -m monitor.run [--grupos rapido,skill,diario] [--datos DIR] [--sin-slack]
-Sin --grupos decide por la hora: rápido siempre; una skill cada 15 minutos; diario una vez al día."""
+  python -m monitor.run --despliegue 3.20.0 [--datos DIR]   (puerta de despliegue, B2-04)
+Sin --grupos decide por la hora: rápido siempre; una skill cada 15 minutos; diario una vez al día.
+Si la versión de la tarjeta cambia, esa misma ejecución lo prueba todo y lo anota en despliegues/detectados.jsonl."""
 import argparse, json, os, sys, time, urllib.request
 from datetime import datetime, timezone
 
@@ -19,8 +21,10 @@ NOMBRES = {
     "firma_jcs": "Firma de la tarjeta (JSON servido)", "firma_sdk": "Firma de la tarjeta (SDK oficial)",
     "version": "Versión coherente", "esquemas": "Esquemas publicados", "auth_md": "auth.md",
     "errores_protocolo": "Errores de protocolo", "dir_doubleagent": "Directorio Double Agent",
-    "dir_a2aregistry": "Directorio A2A Registry",
+    "dir_a2aregistry": "Directorio A2A Registry", "version_desplegada": "Versión desplegada",
 }
+# En la puerta de despliegue todo cuenta salvo A2A Registry, que se refresca a mano o cada 7 días.
+NO_BLOQUEAN = ("dir_a2aregistry",)
 
 
 def ahora():
@@ -123,10 +127,18 @@ def grupos_por_hora(t, estado):
         g.append("skill")
     if estado.get("_dia_diario") != t.strftime("%Y-%m-%d") and t.hour >= 6:
         g.append("diario")
-    elif any(isinstance(estado.get(c), dict) and estado[c].get("fallos") for c in DIARIAS) \
-            and t.timestamp() - estado.get("_ts_diario", 0) >= 3600:
-        g.append("diario")          # una comprobación diaria que falla se repite cada hora, no cada 5 minutos
+    elif diarias_pendientes(estado) and t.timestamp() - estado.get("_ts_diario", 0) >= 3600:
+        g.append("repetir")         # las diarias que fallan (y A2A Registry tras un despliegue) se miran cada hora
     return g
+
+
+def diarias_pendientes(estado):
+    """Comprobaciones diarias que hay que repetir cada hora: las que fallan y, tras un despliegue, A2A Registry
+    hasta que muestre la versión nueva."""
+    p = [c for c in DIARIAS if isinstance(estado.get(c), dict) and estado[c].get("fallos")]
+    if estado.get("_registro_pendiente") and "dir_a2aregistry" not in p:
+        p.append("dir_a2aregistry")
+    return p
 
 
 def skills_a_repetir(estado, t, ya):
@@ -142,6 +154,82 @@ def skills_a_repetir(estado, t, ya):
     return out
 
 
+def reintentar(resultados):
+    """Un fallo aislado se repite a los 20 segundos dentro de la misma ejecución: filtra cortes de red de un instante."""
+    if not any(not r["ok"] for r in resultados) or os.environ.get("MON_SIN_REINTENTO"):
+        return resultados
+    time.sleep(20)
+    malos = {r["id"] for r in resultados if not r["ok"]}
+    de_nuevo = []
+    if malos & {x for x in NOMBRES if not x.startswith("dir_") and x not in ("errores_protocolo", "version_desplegada")}:
+        de_nuevo += checks.grupo_rapido()
+    for m in sorted(x for x in malos if x.startswith("skill_")):
+        de_nuevo += checks.grupo_skill(checks.SKILLS.index(m[6:]))
+    diarias = tuple(x for x in malos if x in DIARIAS)
+    if diarias:
+        de_nuevo += checks.grupo_diario(solo=diarias)
+    buenos = {r["id"] for r in de_nuevo if r["ok"]}
+    return [dict(r, ok=True, detalle=r["detalle"] + " (al segundo intento)") if (not r["ok"] and r["id"] in buenos) else r
+            for r in resultados]
+
+
+def bateria_completa(ya=()):
+    """Todo lo que se puede comprobar desde fuera: tarjeta, firmas, esquemas, las 5 skills, protocolo y directorios."""
+    out = [] if "rapido" in ya else checks.grupo_rapido()
+    for i, s in enumerate(checks.SKILLS):
+        if "skill_" + s not in ya:
+            out += checks.grupo_skill(i)
+    return out + checks.grupo_diario()
+
+
+def anotar(datos, fichero, linea):
+    os.makedirs(os.path.join(datos, "despliegues"), exist_ok=True)
+    with open(os.path.join(datos, "despliegues", fichero), "a", encoding="utf-8") as f:
+        f.write(json.dumps(linea, ensure_ascii=False) + "\n")
+
+
+def run_url():
+    if os.environ.get("GITHUB_RUN_ID"):
+        return "%s/%s/actions/runs/%s" % (os.environ.get("GITHUB_SERVER_URL", "https://github.com"),
+                                         os.environ.get("GITHUB_REPOSITORY", ""), os.environ["GITHUB_RUN_ID"])
+    return None
+
+
+def puerta(version, datos, t, sin_slack=False):
+    """Puerta de despliegue (B2-04). Solo escribe despliegues/puerta.jsonl: no toca estado ni registro, para poder
+    correr a la vez que la ejecución periódica. Devuelve 0 si todo lo que bloquea está bien, 1 si no."""
+    resultados = reintentar(bateria_completa())
+    vista = checks.VISTO.get("version")
+    resultados.append(dict(id="version_desplegada", ok=vista == version, ms=0, evidencia={"version": vista},
+                           detalle="la tarjeta dice %s" % vista if vista == version
+                           else "se esperaba %s y la tarjeta dice %s" % (version, vista)))
+    bloquean = [r for r in resultados if not r["ok"] and r["id"] not in NO_BLOQUEAN]
+    reg = next((r for r in resultados if r["id"] == "dir_a2aregistry"), None)
+    da = next((r for r in resultados if r["id"] == "dir_doubleagent"), None)
+    anotar(datos, "puerta.jsonl", {
+        "t": iso(t), "version": version, "vista": vista, "ok": not bloquean, "run": run_url(),
+        "correctas": sum(1 for r in resultados if r["ok"]), "total": len(resultados),
+        "fallos": [{"id": r["id"], "d": r["detalle"][:200]} for r in resultados if not r["ok"]],
+        "directorios": {"doubleagent": bool(da and da["ok"]), "a2aregistry": bool(reg and reg["ok"])}})
+    for r in resultados:
+        print("%s %-44s %5d ms  %s" % ("OK   " if r["ok"] else "FALLA", r["id"], r["ms"], r["detalle"][:150]))
+    if bloquean:
+        msg = [":rotating_light: *Puerta de despliegue · %s no pasa* (%d de %d comprobaciones bien)"
+               % (version, len(resultados) - len(bloquean), len(resultados))]
+        msg += ["• %s: %s" % (nombre(r["id"]), r["detalle"][:200]) for r in bloquean]
+        msg.append("El servidor deshace el despliegue salvo excepción registrada. Ejecución: %s" % (run_url() or "local"))
+        if not sin_slack:
+            try:
+                slack(["\n".join(msg)])
+            except Exception as e:  # noqa
+                print("ERROR al avisar por Slack: %s" % type(e).__name__)
+        print("\nPUERTA: NO PASA (%d fallos que bloquean)" % len(bloquean))
+        return 1
+    print("\nPUERTA: PASA (%d de %d; A2A Registry %s)" % (len(resultados) - sum(1 for r in resultados if not r["ok"]),
+          len(resultados), "al día" if reg and reg["ok"] else "pendiente de refresco"))
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--grupos", default="")
@@ -149,6 +237,7 @@ def main(argv=None):
     ap.add_argument("--silencios", default="silencios.json")
     ap.add_argument("--sin-slack", action="store_true")
     ap.add_argument("--aviso-prueba", action="store_true", help="envía un mensaje de prueba a Slack y termina")
+    ap.add_argument("--despliegue", default="", help="puerta de despliegue: versión que debe estar publicada")
     a = ap.parse_args(argv)
     t = ahora()
     if a.aviso_prueba:
@@ -162,6 +251,8 @@ def main(argv=None):
                     texto("roto", ej, {"desde": iso(t)}, t)])
         print("PRUEBA: mensaje enviado a Slack" if ok else "PRUEBA: Slack no ha aceptado el mensaje")
         return 0 if ok else 1
+    if a.despliegue:
+        return puerta(a.despliegue.strip(), a.datos, t, a.sin_slack)
     os.makedirs(os.path.join(a.datos, "registro"), exist_ok=True)
     ruta_estado = os.path.join(a.datos, "estado.json")
     estado = leer(ruta_estado, {})
@@ -177,23 +268,32 @@ def main(argv=None):
     if not a.grupos:
         for i in skills_a_repetir(estado, t, {r["id"] for r in resultados}):
             resultados += checks.grupo_skill(i)
-    if "diario" in grupos:
+    # Despliegue detectado: la tarjeta trae otra versión. Esta misma ejecución lo prueba todo (B2-04).
+    vista, previa = checks.VISTO.get("version"), estado.get("_version")
+    detectado = bool(vista and previa and vista != previa)
+    if detectado:
+        grupos = grupos + [g for g in ("despliegue",) if g not in grupos]
+        resultados += bateria_completa(ya={r["id"] for r in resultados} | ({"rapido"} if "rapido" in grupos else set()))
+        estado["_dia_diario"], estado["_ts_diario"] = t.strftime("%Y-%m-%d"), int(t.timestamp())
+        estado["_registro_pendiente"] = {"version": vista, "desde": iso(t)}
+    elif "diario" in grupos:
         resultados += checks.grupo_diario()
         estado["_dia_diario"], estado["_ts_diario"] = t.strftime("%Y-%m-%d"), int(t.timestamp())
+    elif "repetir" in grupos:
+        resultados += checks.grupo_diario(solo=tuple(diarias_pendientes(estado)))
+        estado["_ts_diario"] = int(t.timestamp())
+    if vista:
+        estado["_version"] = vista
 
-    # Un fallo aislado se repite a los 20 segundos dentro de la misma ejecución: filtra cortes de red de un instante.
-    if any(not r["ok"] for r in resultados) and not os.environ.get("MON_SIN_REINTENTO"):
-        time.sleep(20)
-        malos = {r["id"] for r in resultados if not r["ok"]}
-        de_nuevo = []
-        if malos & {x for x in NOMBRES if not x.startswith("dir_") and x != "errores_protocolo"}:
-            de_nuevo += checks.grupo_rapido()
-        if any(m.startswith("skill_") for m in malos):
-            i = checks.SKILLS.index(next(m for m in malos if m.startswith("skill_"))[6:])
-            de_nuevo += checks.grupo_skill(i)
-        buenos = {r["id"] for r in de_nuevo if r["ok"]}
-        resultados = [dict(r, ok=True, detalle=r["detalle"] + " (al segundo intento)") if (not r["ok"] and r["id"] in buenos) else r
-                      for r in resultados]
+    resultados = reintentar(resultados)
+    if detectado:
+        anotar(a.datos, "detectados.jsonl", {
+            "t": iso(t), "de": previa, "a": vista, "run": run_url(),
+            "correctas": sum(1 for r in resultados if r["ok"]), "total": len(resultados),
+            "fallos": [{"id": r["id"], "d": r["detalle"][:200]} for r in resultados if not r["ok"]]})
+    reg = next((r for r in resultados if r["id"] == "dir_a2aregistry"), None)
+    if reg and reg["ok"]:
+        estado.pop("_registro_pendiente", None)
 
     avisos = decidir(estado, resultados, silencios, t)
     for r in resultados:

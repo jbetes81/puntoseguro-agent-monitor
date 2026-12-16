@@ -1,4 +1,6 @@
 name: monitor
+# La puerta de despliegue (B2-04) lleva la versión y un identificador en el título para que el servidor la encuentre.
+run-name: ${{ inputs.despliegue != '' && format('despliegue {0} {1}', inputs.despliegue, inputs.ident) || 'monitor' }}
 
 on:
   schedule:
@@ -13,9 +15,18 @@ on:
         description: "Enviar solo un aviso de prueba a Slack"
         type: boolean
         default: false
+      despliegue:
+        description: "Puerta de despliegue: versión que debe estar publicada (vacío = ejecución normal)"
+        required: false
+        default: ""
+      ident:
+        description: "Identificador de la puerta (lo pone el servidor)"
+        required: false
+        default: ""
 
+# La puerta va en su propio grupo: así no espera ni la cancela una ejecución periódica pendiente.
 concurrency:
-  group: monitor
+  group: ${{ inputs.despliegue != '' && 'despliegue' || 'monitor' }}
   cancel-in-progress: false
 
 permissions:
@@ -53,8 +64,11 @@ jobs:
       - name: Comprobar y avisar
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          DESPLIEGUE: ${{ inputs.despliegue }}
         run: |
-          if [ "${{ github.event.inputs.prueba }}" = "true" ]; then
+          if [ -n "$DESPLIEGUE" ]; then
+            python -m monitor.run --datos datos --despliegue "$DESPLIEGUE"
+          elif [ "${{ github.event.inputs.prueba }}" = "true" ]; then
             python -m monitor.run --aviso-prueba
           else
             python -m monitor.run --datos datos --grupos "${{ github.event.inputs.grupos }}"
@@ -66,4 +80,9 @@ jobs:
           cd datos
           git add -A
           git diff --cached --quiet || git commit -qm "monitor $(date -u +%FT%TZ)"
+          # La puerta y la ejecución periódica pueden coincidir: si la rama ha cambiado, se rebasa y se reintenta.
+          for i in 1 2 3 4 5; do
+            git push -q origin HEAD:datos && break
+            sleep $((i * 3)); git pull -q --rebase origin datos
+          done
           git push -q origin HEAD:datos

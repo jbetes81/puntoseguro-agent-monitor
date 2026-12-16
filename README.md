@@ -31,8 +31,30 @@ Se identifica con el User-Agent `puntoseguro-monitor/1.0` y `metadata.client = "
 - Si sigue rota, un recordatorio cada 24 horas.
 - Una skill que falla no espera a su turno: se repite en la siguiente ejecución.
 
-El horario de GitHub Actions no es exacto: una ejecución puede salir con minutos de retraso. Con el ritmo de 5 minutos,
-un fallo de tarjeta o firmas se avisa normalmente en 10 a 15 minutos, y el de una skill en menos de 2 horas.
+El horario de GitHub Actions no es fiable (el 15-16/12/2026 hizo una sola ejecución en 18 horas). Desde el 16/12 lo
+lanza cada 5 minutos una tarea de cron-job.org (cuenta de Juan) con `workflow_dispatch`; el horario de GitHub queda como
+respaldo. Un fallo de tarjeta o firmas se avisa en 10 a 15 minutos, y el de una skill en menos de 2 horas.
+
+- Las comprobaciones diarias que fallan se repiten cada hora (solo las que fallan).
+
+## Despliegues (B2-04)
+
+**Puerta de despliegue.** En el servidor, `/home/puntoseguro/nodeapps/puerta.sh VERSION --rollback "ORDEN"` purga la
+caché, espera a que app y www sirvan la versión y lanza este workflow con `despliegue=VERSION` (grupo de concurrencia
+propio). En ese modo prueba todo: tarjeta, dos firmas, JWKS, esquemas, las 5 skills, errores de protocolo, Double Agent
+y que la tarjeta diga la versión esperada. Si algo falla (salvo A2A Registry, que se refresca a mano), la ejecución sale
+en rojo, avisa en Slack y el servidor deshace el despliegue, salvo excepción registrada (`--excepcion "motivo"
+--hasta AAAA-MM-DD`, como mucho 30 días). Resultado en `despliegues/puerta.jsonl` (rama `datos`) y en
+`/home/puntoseguro/nodeapps/despliegues.jsonl` (servidor: versión, hora, md5 de `index-sdk.mjs` y `a2a.mjs`,
+resultado, excepción, responsable).
+
+**Despliegue detectado.** Si la versión de la tarjeta cambia entre dos ejecuciones normales (con o sin puerta), esa
+ejecución prueba todo y lo anota en `despliegues/detectados.jsonl`. Cada línea del registro guarda la hora; con
+`estado.json` (`_version`) y estos ficheros se sabe qué versión servía el agente en cada momento.
+
+**Directorios tras un despliegue.** A2A Registry se mira cada hora hasta que muestre la versión nueva; si a las 24 horas
+no la tiene, avisa. Se refresca en https://www.a2a-registry.org/console/agents (desplegar la fila del agente →
+refrescar). Double Agent avisa si deja de estar `live` o pierde la firma.
 
 ## Consumo
 
@@ -51,7 +73,7 @@ añaden como mucho 96 al día. Las lecturas de tarjeta, esquemas y JWKS no cuent
    - `tarjeta_www`: el plugin `ps-agent-discovery` sirve una copia antigua; purgar la caché de www.
    - `auth_md`: falta subir la versión en el plugin (`PS_AD_MCP_VERSION`).
    - `skill_*`: `pm2 logs puntoseguro-mcp-sdk`; mirar si el motor de precios responde.
-   - `dir_a2aregistry`: «Sync Manifest» en la consola de A2A Registry.
+   - `dir_a2aregistry`: en https://www.a2a-registry.org/console/agents, desplegar la fila del agente y refrescar.
    - `dir_doubleagent`: mirar `last_error` en su ficha; su robot relee la tarjeta una vez al día.
 3. Cuando vuelva a ir bien, el monitor lo dice solo.
 
@@ -66,8 +88,9 @@ vuelve a avisar sin tocar nada. El resto de comprobaciones sigue activo.
 
 ## Dónde están los datos
 
-Rama `datos`: `estado.json` (qué falla ahora), `registro/AAAA-MM-DD.jsonl` (una línea por ejecución, con resultado y
-milisegundos) y `RESUMEN.md` (disponibilidad y latencia de los últimos 7 días, una vez al día).
+Rama `datos`: `estado.json` (qué falla ahora y la última versión vista), `registro/AAAA-MM-DD.jsonl` (una línea por
+ejecución, con resultado y milisegundos), `despliegues/` (puerta y despliegues detectados) y `RESUMEN.md`
+(disponibilidad y latencia de los últimos 7 días, una vez al día).
 
 ## Puesta en marcha
 
@@ -79,3 +102,6 @@ milisegundos) y `RESUMEN.md` (disponibilidad y latencia de los últimos 7 días,
 Las pruebas (`tests/`) necesitan un agente local y `tests/falso.py`, que reenvía al agente y estropea una respuesta
 según un fichero de modo: firma inválida, `kid` ausente, esquema que no valida, versión incoherente, caché, tarjeta de
 www distinta, skill con error, salida que no valida, límite de peticiones.
+
+`tests/test_despliegue.py` no necesita servidor: prueba la puerta, la detección de versión nueva y el seguimiento de
+A2A Registry con resultados simulados.

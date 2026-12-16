@@ -70,7 +70,7 @@ a = run.decidir(e, reg(False), [], T0 + timedelta(hours=24, minutes=1)); t("A2A 
 E = {"_dia_diario": "2026-12-16", "_turno_skill": int((T0 + timedelta(minutes=5)).timestamp() // 900), "_ts_diario": int(T0.timestamp()), "dir_doubleagent": {"fallos": 1}}
 t("diaria fallando: no se repite antes de una hora", run.grupos_por_hora(T0 + timedelta(minutes=5), E) == ["rapido"])
 E["_turno_skill"] = int((T0 + timedelta(minutes=61)).timestamp() // 900)
-t("diaria fallando: se repite a la hora", run.grupos_por_hora(T0 + timedelta(minutes=61), E) == ["rapido", "diario"])
+t("diaria fallando: se repite a la hora (solo las que fallan)", run.grupos_por_hora(T0 + timedelta(minutes=61), E) == ["rapido", "repetir"])
 E = {"skill_list_health_insurance_quotes": {"fallos": 1, "avisado": False}}
 t("skill fallando sin avisar: se repite en la siguiente ejecución", run.skills_a_repetir(E, T0, set()) == [2])
 t("pero no dos veces en la misma ejecución", run.skills_a_repetir(E, T0, {"skill_list_health_insurance_quotes"}) == [])

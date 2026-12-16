@@ -18,6 +18,8 @@ CAB_UTILES = ("etag", "cache-control", "x-litespeed-cache", "x-litespeed-cache-c
               "x-ratelimit-limit", "x-ratelimit-remaining", "x-ratelimit-reset", "x-ratelimit-remaining-day", "retry-after")
 # Perfil ficticio y fijo para las consultas de precio (no es una persona).
 VIDA = {"birth_year": 1986, "birth_month": 6, "birth_day": 15, "coverage_amount_eur": 100000}
+# Última versión leída en la tarjeta de app (la usa run.py para detectar despliegues).
+VISTO = {}
 
 
 class Fallo(Exception):
@@ -124,6 +126,7 @@ def grupo_rapido():
     def tarjeta_app():
         c, h, _ = leer_json(url_app, "la tarjeta de app")
         ctx["card"], ctx["version"] = c, c.get("version")
+        VISTO["version"] = c.get("version")
         ev = dict(url=url_app, http=200, cabeceras=utiles(h))
         if not h.get("etag"):
             raise Fallo("la tarjeta no lleva ETag", **ev)
@@ -366,10 +369,13 @@ def grupo_skill(indice=None):
 
 
 # ---------------------------------------------------------------- errores de protocolo y directorios (una vez al día)
-def grupo_diario():
+def grupo_diario(solo=None):
+    """solo: tupla de ids para pasar solo esas comprobaciones (p. ej. el seguimiento horario de A2A Registry)."""
     out = []
 
     def paso(cid, fn):
+        if solo is not None and cid not in solo:
+            return
         t0 = time.time()
         try:
             out.append(dict(id=cid, ok=True, detalle=fn() or "", ms=int((time.time() - t0) * 1000), evidencia={}))
@@ -409,8 +415,9 @@ def grupo_diario():
         c, _, _ = leer_json(APP + "/.well-known/agent-card.json", "la tarjeta de app")
         v = c.get("version", "")
         if ('"version": "%s"' % v).encode() not in b and ('"version":"%s"' % v).encode() not in b and v.encode() not in b:
-            raise Fallo("A2A Registry no muestra la versión vigente %s (se refresca sola cada 7 días; se puede forzar "
-                        "con «Sync Manifest» en su consola)" % v, url=REG_URL, http=200, version=v)
+            raise Fallo("A2A Registry no muestra la versión vigente %s (se refresca sola cada 7 días; se fuerza en "
+                        "https://www.a2a-registry.org/console/agents: desplegar la fila del agente y refrescar)" % v,
+                        url=REG_URL, http=200, version=v)
         return "muestra la %s" % v
 
     paso("errores_protocolo", errores)
