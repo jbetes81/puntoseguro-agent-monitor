@@ -48,12 +48,8 @@
   "fallos": 0
  },
  "skill_list_health_insurance_quotes": {
-  "_ts": 1797441642,
-  "avisado": true,
-  "avisado_a": "2026-12-16T17:20:42Z",
-  "desde": "2026-12-16T17:15:48Z",
-  "fallos": 2,
-  "ultimo": "la skill list_health_insurance_quotes devuelve error (HTTP 403, código -)"
+  "avisado": false,
+  "fallos": 0
  },
  "skill_list_life_insurance_quotes": {
   "avisado": false,
