@@ -1,7 +1,7 @@
 {
  "_dia_diario": "2026-12-16",
  "_ts_diario": 1797407354,
- "_turno_skill": 1997132,
+ "_turno_skill": 1997133,
  "_version": "3.19.0",
  "auth_md": {
   "avisado": false,
@@ -48,6 +48,10 @@
   "fallos": 0
  },
  "skill_list_health_insurance_quotes": {
+  "avisado": false,
+  "fallos": 0
+ },
+ "skill_list_life_insurance_quotes": {
   "avisado": false,
   "fallos": 0
  },
