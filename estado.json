@@ -1,10 +1,12 @@
 {
  "_dia_diario": "2026-12-16",
  "_ts_diario": 1797407354,
- "_turno_skill": 1997129,
+ "_turno_skill": 1997130,
  "auth_md": {
   "avisado": false,
-  "fallos": 0
+  "desde": "2026-12-16T10:30:56Z",
+  "fallos": 1,
+  "ultimo": "auth.md responde HTTP 403 con 107 bytes"
  },
  "dir_a2aregistry": {
   "avisado": false,
@@ -20,19 +22,34 @@
  },
  "esquemas": {
   "avisado": false,
-  "fallos": 0
+  "desde": "2026-12-16T10:30:56Z",
+  "fallos": 1,
+  "ultimo": "el índice de esquemas responde HTTP 403"
  },
  "firma_jcs": {
   "avisado": false,
-  "fallos": 0
+  "desde": "2026-12-16T10:30:56Z",
+  "fallos": 1,
+  "ultimo": "sin tarjeta o sin claves no se puede verificar"
  },
  "firma_sdk": {
   "avisado": false,
-  "fallos": 0
+  "desde": "2026-12-16T10:30:56Z",
+  "fallos": 1,
+  "ultimo": "sin tarjeta o sin claves no se puede verificar"
  },
  "jwks": {
   "avisado": false,
-  "fallos": 0
+  "desde": "2026-12-16T10:30:56Z",
+  "fallos": 1,
+  "ultimo": "sin tarjeta no se puede comprobar el JWKS"
+ },
+ "skill_calculate_life_insurance_coverage": {
+  "_ts": 1797417056,
+  "avisado": false,
+  "desde": "2026-12-16T10:30:56Z",
+  "fallos": 1,
+  "ultimo": "la skill calculate_life_insurance_coverage devuelve error (HTTP 403, código -)"
  },
  "skill_get_life_insurance_quote_details": {
   "avisado": false,
@@ -40,14 +57,20 @@
  },
  "tarjeta_app": {
   "avisado": false,
-  "fallos": 0
+  "desde": "2026-12-16T10:30:56Z",
+  "fallos": 1,
+  "ultimo": "la tarjeta de app responde HTTP 403"
  },
  "tarjeta_www": {
   "avisado": false,
-  "fallos": 0
+  "desde": "2026-12-16T10:30:56Z",
+  "fallos": 1,
+  "ultimo": "la tarjeta de www responde HTTP 403"
  },
  "version": {
   "avisado": false,
-  "fallos": 0
+  "desde": "2026-12-16T10:30:56Z",
+  "fallos": 1,
+  "ultimo": "sin tarjeta no se puede comprobar la versión"
  }
 }
