@@ -66,7 +66,7 @@ def utiles(h):
     return {k: v for k, v in h.items() if k in CAB_UTILES or k == "x-error"}
 
 
-def leer_json(url, que):
+def leer_json(url, que, cache_prohibida=True):
     st, h, b, ms = http(url)
     ev = dict(url=url, http=st, cabeceras=utiles(h))
     if st != 200:
@@ -75,7 +75,7 @@ def leer_json(url, que):
         j = json.loads(b.decode("utf-8"))
     except Exception:
         raise Fallo("%s no es JSON válido" % que, **ev)
-    if h.get("x-litespeed-cache", "").lower().startswith("hit"):
+    if cache_prohibida and h.get("x-litespeed-cache", "").lower().startswith("hit"):
         raise Fallo("%s sale de la caché de LiteSpeed (X-LiteSpeed-Cache: hit)" % que, **ev)
     return j, h, ms
 
@@ -384,6 +384,26 @@ def grupo_skill(indice=None):
                      ms=int((time.time() - t0) * 1000), evidencia={})]
 
 
+def grupos_robots(texto):
+    """Agrupa un robots.txt en [(agentes en minúsculas, [(directiva, valor)])] según RFC 9309."""
+    grupos, agentes, reglas = [], [], None
+    for linea in texto.splitlines():
+        linea = linea.split("#", 1)[0].strip()
+        if ":" not in linea:
+            continue
+        k, v = (x.strip() for x in linea.split(":", 1))
+        k = k.lower()
+        if k == "user-agent":
+            if reglas is not None:
+                grupos.append((agentes, reglas)); agentes, reglas = [], None
+            agentes.append(v.lower())
+        elif k in ("allow", "disallow") and agentes:
+            reglas = (reglas or []) + [(k, v)]
+    if agentes:
+        grupos.append((agentes, reglas or []))
+    return grupos
+
+
 # ---------------------------------------------------------------- errores de protocolo y directorios (una vez al día)
 def grupo_diario(solo=None):
     """solo: tupla de ids para pasar solo esas comprobaciones (p. ej. el seguimiento horario de A2A Registry)."""
@@ -436,7 +456,54 @@ def grupo_diario(solo=None):
                         url=REG_URL, http=200, version=v)
         return "muestra la %s" % v
 
+    def catalogo():
+        u1, u2 = WWW + "/.well-known/ai-catalog.json", WWW + "/.well-known/ard.json"
+        cat, h, _ = leer_json(u1, "ai-catalog.json", cache_prohibida=False)
+        ard, _, _ = leer_json(u2, "ard.json", cache_prohibida=False)
+        if cat != ard:
+            raise Fallo("ai-catalog.json y ard.json no son iguales", url=u2, http=200)
+        ent = cat.get("entries") or []
+        a2a = next((e for e in ent if e.get("type") == "application/a2a-agent-card+json"), None)
+        if not a2a:
+            raise Fallo("ai-catalog.json no trae la entrada del agente A2A", url=u1, http=200, cabeceras=utiles(h))
+        if a2a.get("url") != ORIGEN_PUBLICO + "/.well-known/agent-card.json":
+            raise Fallo("la entrada A2A de ai-catalog.json apunta a %s" % str(a2a.get("url"))[:100], url=u1, http=200)
+        if not any(e.get("type") == "application/mcp-server-card+json" for e in ent):
+            raise Fallo("ai-catalog.json no trae la entrada del servidor MCP", url=u1, http=200)
+        fichas = {l.get("name"): l.get("url", "") for l in (a2a.get("metadata") or {}).get("listings") or []}
+        faltan = [n for n in ("A2A Registry", "Double Agent") if not str(fichas.get(n, "")).startswith("https://")]
+        if faltan:
+            raise Fallo("la entrada A2A de ai-catalog.json no enlaza la ficha de %s" % " ni la de ".join(faltan), url=u1, http=200)
+        return "igual a ard.json, entradas A2A y MCP, fichas de A2A Registry y Double Agent"
+
+    def robots():
+        u = APP + "/robots.txt"
+        st, h, b, _ = http(u, cabeceras={"Accept": "text/plain"})
+        if st != 200:
+            raise Fallo("robots.txt de app responde HTTP %s" % (st or "sin respuesta"), url=u, http=st, cabeceras=utiles(h))
+        g = next((r for a, r in grupos_robots(b.decode("utf-8", "replace")) if "doubleagentbot" in a), None)
+        if g is None:
+            raise Fallo("robots.txt de app no tiene un grupo para DoubleAgentBot", url=u, http=200)
+        if ("disallow", "/") in g:
+            raise Fallo("robots.txt de app bloquea a DoubleAgentBot (Disallow: /)", url=u, http=200)
+        if ("allow", "/.well-known/agent-card.json") not in g and ("allow", "/") not in g:
+            raise Fallo("robots.txt de app no permite a DoubleAgentBot leer la tarjeta", url=u, http=200)
+        return "DoubleAgentBot permitido explícitamente"
+
+    def version_mcp():
+        u = WWW + "/.well-known/mcp/server-card.json"
+        m, h, _ = leer_json(u, "la tarjeta MCP", cache_prohibida=False)
+        c, _, _ = leer_json(APP + "/.well-known/agent-card.json", "la tarjeta de app")
+        vm, va = (m.get("serverInfo") or {}).get("version"), c.get("version")
+        if vm != va:
+            raise Fallo("la tarjeta MCP dice %s y la tarjeta A2A %s (la MCP sale de PS_AD_MCP_VERSION del plugin "
+                        "ps-agent-discovery)" % (vm, va), url=u, http=200, version=va, cabeceras=utiles(h))
+        return "MCP y A2A en %s" % va
+
     paso("errores_protocolo", errores)
     paso("dir_doubleagent", doubleagent)
     paso("dir_a2aregistry", a2aregistry)
+    paso("catalogo", catalogo)
+    paso("robots_app", robots)
+    paso("version_mcp", version_mcp)
     return out

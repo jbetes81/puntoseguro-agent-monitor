@@ -1,0 +1,105 @@
+{
+    "specVersion": "1.0",
+    "host": {
+        "displayName": "PuntoSeguro",
+        "identifier": "did:web:puntoseguro.com",
+        "description": "Seguros de vida y salud con productos y precios propios y un comparador de mas de 10 aseguradoras (Futuro Gestion On Line S.L., DGSFP J-2462)."
+    },
+    "entries": [
+        {
+            "identifier": "urn:air:puntoseguro.com:mcp:comparador",
+            "id": "urn:air:puntoseguro.com:mcp:comparador",
+            "displayName": "Comparador de seguros de vida y salud (servidor MCP)",
+            "description": "Servidor MCP publico (https://app.puntoseguro.com/mcp): precios orientativos de seguros de vida de mas de 10 aseguradoras para una fecha de nacimiento (o una edad) y un capital, precios orientativos de seguros de salud por edad de cada asegurado y provincia, coberturas de cada oferta, calculo de capital y enlace de solicitud. Sin autenticacion; un agente no contrata en nombre de nadie.",
+            "type": "application/mcp-server-card+json",
+            "url": "https://www.puntoseguro.com/.well-known/mcp/server-card.json",
+            "representativeQueries": [
+                "cuanto cuesta un seguro de vida a los 45 anos",
+                "comparar precios de seguros de vida en Espana",
+                "seguro de vida con cobertura de invalidez precio",
+                "seguro de vida para hipoteca sin vincular al banco",
+                "que capital de seguro de vida necesito",
+                "contratar un seguro de vida online",
+                "cuanto cuesta un seguro de salud para una familia en Madrid",
+                "precio de un seguro de salud sin copago por edad y provincia"
+            ]
+        },
+        {
+            "identifier": "urn:air:puntoseguro.com:a2a:comparador",
+            "id": "urn:air:puntoseguro.com:a2a:comparador",
+            "displayName": "Comparador de seguros de vida y salud (agente A2A)",
+            "description": "Agente A2A publico (https://app.puntoseguro.com/a2a, JSON-RPC, protocolo A2A 1.0 y 0.3, sin autenticacion): los mismos precios orientativos de seguros de vida y de salud que el servidor MCP, con entrada estructurada. Cinco habilidades: precios de vida por fecha de nacimiento o por edad, precios de salud por edades y provincia, coberturas de una oferta y calculo de capital. No contrata en nombre de nadie ni recoge datos personales.",
+            "type": "application/a2a-agent-card+json",
+            "url": "https://app.puntoseguro.com/.well-known/agent-card.json",
+            "metadata": {
+                "listings": [
+                    {
+                        "name": "A2A Registry",
+                        "url": "https://www.a2a-registry.org/agent/com.puntoseguro.puntoseguro"
+                    },
+                    {
+                        "name": "Double Agent",
+                        "url": "https://doubleagent.so/agents/app.puntoseguro.com/"
+                    }
+                ]
+            },
+            "representativeQueries": [
+                "agente A2A de seguros de vida y salud en Espana",
+                "delegar en otro agente la comparacion de precios de seguros de vida",
+                "precio orientativo de un seguro de vida para un agente de IA",
+                "agente que devuelve precios de seguros de salud por edad y provincia"
+            ]
+        },
+        {
+            "identifier": "urn:air:puntoseguro.com:content:blog",
+            "id": "urn:air:puntoseguro.com:content:blog",
+            "displayName": "Blog de seguros de vida y salud",
+            "type": "text/markdown",
+            "url": "https://www.puntoseguro.com/blog/sitemap_index.xml",
+            "representativeQueries": [
+                "diferencia entre IPA e IPT en un seguro de vida",
+                "el seguro de vida tributa en el IRPF",
+                "cuestionario de salud de un seguro de vida",
+                "copago y carencias en un seguro de salud",
+                "que pasa con el seguro de vida si cambio de hipoteca"
+            ]
+        },
+        {
+            "identifier": "urn:air:puntoseguro.com:data:cuadros-medicos",
+            "id": "urn:air:puntoseguro.com:data:cuadros-medicos",
+            "displayName": "Cuadros medicos por compania y provincia",
+            "type": "application/xml",
+            "url": "https://www.puntoseguro.com/sitemap-cuadros-medicos.xml",
+            "representativeQueries": [
+                "cuadro medico de una compania de salud en Madrid",
+                "que seguro de salud incluye este hospital",
+                "buscar especialista por provincia y compania"
+            ]
+        },
+        {
+            "identifier": "urn:air:puntoseguro.com:skills:asesoramiento",
+            "id": "urn:air:puntoseguro.com:skills:asesoramiento",
+            "displayName": "Skills: como asesorar sobre seguros de vida y salud en Espana",
+            "type": "application/json",
+            "url": "https://www.puntoseguro.com/.well-known/agent-skills/index.json",
+            "representativeQueries": [
+                "como se calcula el precio de un seguro de vida en Espana",
+                "que capital debo asegurar en mi seguro de vida",
+                "que diferencia hay entre IPA e IPT",
+                "que pasa si no digo la verdad en el cuestionario de salud",
+                "que cubre cada garantia de un seguro de vida"
+            ]
+        },
+        {
+            "identifier": "urn:air:puntoseguro.com:api:contenido",
+            "id": "urn:air:puntoseguro.com:api:contenido",
+            "displayName": "API de contenido (WordPress REST, solo lectura)",
+            "type": "application/linkset+json",
+            "url": "https://www.puntoseguro.com/.well-known/api-catalog",
+            "representativeQueries": [
+                "leer articulos de PuntoSeguro en formato estructurado",
+                "obtener el contenido del blog de PuntoSeguro"
+            ]
+        }
+    ]
+}

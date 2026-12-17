@@ -22,6 +22,9 @@ Se identifica con el User-Agent `puntoseguro-monitor/1.0` y `metadata.client = "
 | 1 día | `errores_protocolo` | Tarea inexistente, streaming, avisos push, tarjeta ampliada y versión no admitida devuelven su código |
 | 1 día | `dir_doubleagent` | Sigue listado (`live`) y con firma válida |
 | 1 día | `dir_a2aregistry` | La ficha muestra la versión vigente (avisa si lleva 24 horas desactualizada) |
+| 1 día | `catalogo` | `ai-catalog.json` y `ard.json` de www son iguales, con entradas A2A (apuntando a la tarjeta de app) y MCP, y la A2A enlaza las fichas de A2A Registry y Double Agent |
+| 1 día | `robots_app` | `robots.txt` de app tiene un grupo para DoubleAgentBot que le deja leer la tarjeta y no le bloquea |
+| 1 día | `version_mcp` | La tarjeta MCP de www (`serverInfo.version`, sale de `PS_AD_MCP_VERSION` del plugin) dice la misma versión que la tarjeta A2A |
 
 ## Cuándo avisa
 
@@ -42,7 +45,7 @@ respaldo. Un fallo de tarjeta o firmas se avisa en 10 a 15 minutos, y el de una 
 **Puerta de despliegue.** En el servidor, `/home/puntoseguro/nodeapps/puerta.sh VERSION --rollback "ORDEN"` purga la
 caché, espera a que app y www sirvan la versión y lanza este workflow con `despliegue=VERSION` (grupo de concurrencia
 propio). En ese modo prueba todo: tarjeta, dos firmas, JWKS, esquemas, las 5 skills, errores de protocolo, Double Agent
-y que la tarjeta diga la versión esperada. Si algo falla (salvo A2A Registry, que se refresca a mano), la ejecución sale
+y que la tarjeta diga la versión esperada. Si algo falla (salvo A2A Registry, que se refresca a mano, y `catalogo` y `robots_app`, que no dependen del servidor Node), la ejecución sale
 en rojo, avisa en Slack y el servidor deshace el despliegue, salvo excepción registrada (`--excepcion "motivo"
 --hasta AAAA-MM-DD`, como mucho 30 días). Resultado en `despliegues/puerta.jsonl` (rama `datos`) y en
 `/home/puntoseguro/nodeapps/despliegues.jsonl` (servidor: versión, hora, md5 de `index-sdk.mjs` y `a2a.mjs`,

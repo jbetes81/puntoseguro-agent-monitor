@@ -15,16 +15,20 @@ RECORDATORIO_H = 24
 # A2A Registry relee la tarjeta cada 7 días: tras un despliegue es normal que vaya por detrás unas horas.
 # Solo se avisa si sigue desactualizado 24 horas después (criterio de B2-04).
 HORAS_ANTES_DE_AVISAR = {"dir_a2aregistry": 24}
-DIARIAS = ("errores_protocolo", "dir_doubleagent", "dir_a2aregistry")
+DIARIAS = ("errores_protocolo", "dir_doubleagent", "dir_a2aregistry", "catalogo", "robots_app", "version_mcp")
 NOMBRES = {
     "tarjeta_app": "Tarjeta del agente (app)", "tarjeta_www": "Tarjeta del agente (www)", "jwks": "Claves públicas (JWKS)",
     "firma_jcs": "Firma de la tarjeta (JSON servido)", "firma_sdk": "Firma de la tarjeta (SDK oficial)",
     "version": "Versión coherente", "esquemas": "Esquemas publicados", "auth_md": "auth.md",
     "errores_protocolo": "Errores de protocolo", "dir_doubleagent": "Directorio Double Agent",
     "dir_a2aregistry": "Directorio A2A Registry", "version_desplegada": "Versión desplegada",
+    "catalogo": "ai-catalog.json y ard.json", "robots_app": "robots.txt de app (DoubleAgentBot)",
+    "version_mcp": "Versión de la tarjeta MCP",
 }
-# En la puerta de despliegue todo cuenta salvo A2A Registry, que se refresca a mano o cada 7 días.
-NO_BLOQUEAN = ("dir_a2aregistry",)
+# En la puerta de despliegue todo cuenta salvo A2A Registry, que se refresca a mano o cada 7 días, y el catálogo y el
+# robots.txt, que no dependen del servidor Node: deshacer el despliegue no los arreglaría. version_mcp sí bloquea,
+# igual que auth_md: las dos salen de PS_AD_MCP_VERSION del plugin, que se sube antes de pasar la puerta.
+NO_BLOQUEAN = ("dir_a2aregistry", "catalogo", "robots_app")
 
 
 def ahora():
@@ -161,7 +165,7 @@ def reintentar(resultados):
     time.sleep(20)
     malos = {r["id"] for r in resultados if not r["ok"]}
     de_nuevo = []
-    if malos & {x for x in NOMBRES if not x.startswith("dir_") and x not in ("errores_protocolo", "version_desplegada")}:
+    if malos & {x for x in NOMBRES if x not in DIARIAS and x != "version_desplegada"}:
         de_nuevo += checks.grupo_rapido()
     for m in sorted(x for x in malos if x.startswith("skill_")):
         de_nuevo += checks.grupo_skill(checks.SKILLS.index(m[6:]))

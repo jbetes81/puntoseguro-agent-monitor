@@ -1,0 +1,30 @@
+{
+    "serverInfo": {
+        "name": "puntoseguro",
+        "title": "PuntoSeguro · Life & Health Insurance Comparison",
+        "version": "3.19.1"
+    },
+    "description": "Indicative life insurance prices from 10+ insurers and indicative health insurance prices in Spain, with cover details, a coverage-amount calculator and an application link. No authentication; collects no personal data. An agent does not take out a policy on anyone's behalf: the person completes the application and the health questionnaire on puntoseguro.com.",
+    "registryName": "com.puntoseguro/seguros-vida-salud",
+    "documentation": "https://www.puntoseguro.com/asistentes-ia/",
+    "transport": {
+        "type": "streamable-http",
+        "url": "https://app.puntoseguro.com/mcp"
+    },
+    "authentication": {
+        "required": false
+    },
+    "capabilities": {
+        "tools": {},
+        "resources": {}
+    },
+    "tools": [
+        "calculate_life_insurance_coverage",
+        "get_life_insurance_prices_by_age",
+        "list_life_insurance_quotes",
+        "get_life_insurance_quote_details",
+        "start_life_insurance_application",
+        "open_life_insurance_quote_form",
+        "list_health_insurance_quotes"
+    ]
+}

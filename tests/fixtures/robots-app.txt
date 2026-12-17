@@ -1,0 +1,11 @@
+# app.puntoseguro.com - servidor MCP y agente A2A de PuntoSeguro
+# Documentacion: https://www.puntoseguro.com/asistentes-ia/
+
+User-agent: DoubleAgentBot
+Allow: /.well-known/agent-card.json
+Allow: /a2a/schemas
+Allow: /a2a/jwks.json
+Allow: /a2a/extensions/
+
+User-agent: *
+Allow: /
