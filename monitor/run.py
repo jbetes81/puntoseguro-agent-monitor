@@ -314,6 +314,8 @@ def main(argv=None):
 
     linea = {"t": iso(t), "grupos": grupos,
              "r": [{"id": r["id"], "ok": r["ok"], "ms": r["ms"], **({} if r["ok"] else {"d": r["detalle"][:200]})} for r in resultados]}
+    if checks.DIAG_403:
+        linea["diag403"] = {"ip": checks.ip_publica(), "muestras": checks.DIAG_403}
     with open(os.path.join(a.datos, "registro", t.strftime("%Y-%m-%d") + ".jsonl"), "a", encoding="utf-8") as f:
         f.write(json.dumps(linea, ensure_ascii=False) + "\n")
     with open(ruta_estado, "w", encoding="utf-8") as f:

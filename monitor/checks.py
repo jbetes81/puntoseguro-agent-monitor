@@ -28,6 +28,18 @@ class Fallo(Exception):
         self.evid = evid
 
 
+DIAG_403 = []
+
+
+def ip_publica():
+    """IP con la que sale este runner (para buscarla en el cortafuegos del servidor)."""
+    try:
+        with urllib.request.urlopen("https://api.ipify.org", timeout=5) as r:
+            return r.read().decode()[:45]
+    except Exception:
+        return ""
+
+
 def http(url, metodo="GET", cuerpo=None, cabeceras=None, timeout=25):
     """Devuelve (codigo, cabeceras en minúsculas, cuerpo en bytes, ms). No lanza: código 0 si no hay respuesta."""
     h = {"User-Agent": UA, "Accept": "application/json, text/plain, */*"}
@@ -41,7 +53,11 @@ def http(url, metodo="GET", cuerpo=None, cabeceras=None, timeout=25):
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return r.status, {k.lower(): v for k, v in r.headers.items()}, r.read(), int((time.time() - t0) * 1000)
     except urllib.error.HTTPError as e:
-        return e.code, {k.lower(): v for k, v in e.headers.items()}, e.read(), int((time.time() - t0) * 1000)
+        cab, cuerpo = {k.lower(): v for k, v in e.headers.items()}, e.read()
+        if e.code == 403 and len(DIAG_403) < 3:  # 17/12: 403 intermitentes; ¿quién los da? (servidor, cuerpo)
+            DIAG_403.append({"url": url, "server": cab.get("server", ""), "bytes": len(cuerpo),
+                             "cuerpo": cuerpo[:160].decode("utf-8", "replace")})
+        return e.code, cab, cuerpo, int((time.time() - t0) * 1000)
     except Exception as e:  # noqa: red, DNS, TLS, tiempo agotado
         return 0, {"x-error": "%s: %s" % (type(e).__name__, str(e)[:160])}, b"", int((time.time() - t0) * 1000)
 
