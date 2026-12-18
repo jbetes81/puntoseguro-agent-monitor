@@ -61,7 +61,9 @@
  },
  "tarjeta_www": {
   "avisado": false,
-  "fallos": 0
+  "desde": "2026-12-18T08:10:42Z",
+  "fallos": 1,
+  "ultimo": "la tarjeta de www no es igual a la de app (campos distintos: signatures; www dice versión 3.19.1)"
  },
  "version": {
   "avisado": false,
