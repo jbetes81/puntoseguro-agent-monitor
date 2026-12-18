@@ -1,7 +1,7 @@
 {
  "_dia_diario": "2026-12-17",
  "_ts_diario": 1797487261,
- "_turno_skill": 1997300,
+ "_turno_skill": 1997301,
  "_version": "3.19.1",
  "auth_md": {
   "avisado": false,
@@ -60,9 +60,10 @@
   "fallos": 0
  },
  "tarjeta_www": {
-  "avisado": false,
+  "avisado": true,
+  "avisado_a": "2026-12-18T05:15:59Z",
   "desde": "2026-12-18T05:10:59Z",
-  "fallos": 1,
+  "fallos": 2,
   "ultimo": "la tarjeta de www no es igual a la de app (campos distintos: signatures; www dice versión 3.19.1)"
  },
  "version": {
