@@ -11,7 +11,7 @@ Se identifica con el User-Agent `puntoseguro-monitor/1.0` y `metadata.client = "
 | Cada | Comprobación | Qué mira |
 |---|---|---|
 | 5 min | `tarjeta_app` | 200, JSON, 5 skills, `ETag`, 304 con `If-None-Match`, no sale de la caché de LiteSpeed |
-| 5 min | `tarjeta_www` | La tarjeta de www es igual (como JSON) a la de app |
+| 5 min | `tarjeta_www` | La tarjeta de www es igual a la de app salvo las firmas; las de www (pueden ser de otro arranque de Node) firman con las mismas claves, todas en el JWKS, y validan sobre el JSON de www |
 | 5 min | `jwks` | Hay firmas, el `jku` es del mismo origen y cada `kid` está en el JWKS |
 | 5 min | `firma_jcs` | Al menos una firma ES256 válida sobre el JSON servido sin `signatures` (JCS) |
 | 5 min | `firma_sdk` | Firma válida con el SDK oficial (`a2a-sdk`) |

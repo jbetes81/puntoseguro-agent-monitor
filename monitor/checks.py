@@ -120,6 +120,25 @@ def es256_valida(protected, payload_b64, firma_b64, jwk):
         return False
 
 
+def claves_jwks(card):
+    """kid -> JWK para las firmas de una tarjeta, leyendo el jku de cada firma (o MON_JWKS_URL en pruebas)."""
+    out = {}
+    for i, s in enumerate(card.get("signatures") or []):
+        hd = json.loads(b64d(s["protected"]))
+        jku = hd.get("jku", "")
+        if urlparse(jku).netloc != urlparse(ORIGEN_PUBLICO).netloc:
+            raise Fallo("la firma %d apunta a un jku de otro origen: %s" % (i, jku[:80]))
+        if hd.get("kid") in out:
+            continue
+        ks, h, _ = leer_json(JWKS_FORZADO or jku, "el JWKS")
+        k = next((k for k in ks.get("keys", []) if k.get("kid") == hd.get("kid")), None)
+        if not k:
+            raise Fallo("el kid de la firma %d (%s…) no está en el JWKS" % (i, str(hd.get("kid"))[:12]),
+                        url=jku, http=200, cabeceras=utiles(h))
+        out[hd["kid"]] = k
+    return out
+
+
 # ---------------------------------------------------------------- tarjeta, firmas, esquemas (cada 5 minutos)
 def grupo_rapido():
     out = []
@@ -154,15 +173,36 @@ def grupo_rapido():
         return "versión %s, ETag y 304" % c.get("version")
 
     def tarjeta_www():
+        """La tarjeta de www es una copia de la de app que la web guarda unos minutos. Las firmas ECDSA cambian en
+        cada arranque de Node, así que tras un reinicio www puede llevar firmas distintas pero igual de válidas:
+        se compara todo menos las firmas, y las firmas de www se verifican aparte (mismos kid que app, todos en el
+        JWKS y al menos una firma válida por kid sobre el JSON de www)."""
         u = WWW + "/.well-known/agent-card.json"
         w, h, _ = leer_json(u, "la tarjeta de www")
         if "card" not in ctx:
             raise Fallo("no se pudo comparar: la tarjeta de app no se ha leído", url=u, http=200)
-        if w != ctx["card"]:
-            dif = sorted(k for k in set(w) | set(ctx["card"]) if w.get(k) != ctx["card"].get(k))
+        app = ctx["card"]
+        ev = dict(url=u, http=200, cabeceras=utiles(h), version=w.get("version"))
+        sin = lambda c: {k: v for k, v in c.items() if k != "signatures"}
+        if sin(w) != sin(app):
+            dif = sorted(k for k in set(w) | set(app) if k != "signatures" and w.get(k) != app.get(k))
             raise Fallo("la tarjeta de www no es igual a la de app (campos distintos: %s; www dice versión %s)"
-                        % (", ".join(dif)[:120], w.get("version")), url=u, http=200, cabeceras=utiles(h))
-        return "igual a la de app"
+                        % (", ".join(dif)[:120], w.get("version")), **ev)
+        if w.get("signatures") == app.get("signatures"):
+            return "igual a la de app"
+        kid = lambda s: json.loads(b64d(s["protected"])).get("kid")
+        kw = sorted({kid(s) for s in w.get("signatures") or []})
+        ka = sorted({kid(s) for s in app.get("signatures") or []})
+        if kw != ka:
+            raise Fallo("la tarjeta de www firma con otras claves que la de app (www %s, app %s): la web sirve "
+                        "una copia antigua" % ([str(k)[:8] for k in kw], [str(k)[:8] for k in ka]), **ev)
+        claves = claves_jwks(w)
+        payload = base64.urlsafe_b64encode(jcs(sin(w)).encode("utf-8")).decode().rstrip("=")
+        for k in kw:
+            if not any(kid(s) == k and es256_valida(s["protected"], payload, s["signature"], claves[k])
+                       for s in w["signatures"]):
+                raise Fallo("la tarjeta de www no lleva ninguna firma válida con la clave %s…" % str(k)[:8], **ev)
+        return "igual a la de app; firmas de otro arranque, válidas (%d claves)" % len(kw)
 
     def jwks():
         c = ctx.get("card")
