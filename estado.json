@@ -5,7 +5,9 @@
  "_version": "3.19.1",
  "auth_md": {
   "avisado": false,
-  "fallos": 0
+  "desde": "2026-12-18T15:10:38Z",
+  "fallos": 1,
+  "ultimo": "auth.md responde HTTP 403 con 107 bytes"
  },
  "dir_a2aregistry": {
   "avisado": false,
@@ -61,7 +63,9 @@
  },
  "tarjeta_www": {
   "avisado": false,
-  "fallos": 0
+  "desde": "2026-12-18T15:10:38Z",
+  "fallos": 1,
+  "ultimo": "la tarjeta de www responde HTTP 403"
  },
  "version": {
   "avisado": false,
