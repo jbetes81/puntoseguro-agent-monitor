@@ -4,11 +4,8 @@
  "_turno_skill": 1997415,
  "_version": "3.19.1",
  "auth_md": {
-  "avisado": true,
-  "avisado_a": "2026-12-19T09:50:51Z",
-  "desde": "2026-12-19T09:45:56Z",
-  "fallos": 2,
-  "ultimo": "auth.md responde HTTP 403 con 107 bytes"
+  "avisado": false,
+  "fallos": 0
  },
  "dir_a2aregistry": {
   "avisado": false,
@@ -63,11 +60,8 @@
   "fallos": 0
  },
  "tarjeta_www": {
-  "avisado": true,
-  "avisado_a": "2026-12-19T09:50:51Z",
-  "desde": "2026-12-19T09:45:56Z",
-  "fallos": 2,
-  "ultimo": "la tarjeta de www responde HTTP 403"
+  "avisado": false,
+  "fallos": 0
  },
  "version": {
   "avisado": false,
