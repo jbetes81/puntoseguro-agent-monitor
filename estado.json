@@ -1,11 +1,13 @@
 {
  "_dia_diario": "2026-12-18",
  "_ts_diario": 1797573662,
- "_turno_skill": 1997388,
+ "_turno_skill": 1997389,
  "_version": "3.19.1",
  "auth_md": {
   "avisado": false,
-  "fallos": 0
+  "desde": "2026-12-19T03:15:59Z",
+  "fallos": 1,
+  "ultimo": "auth.md responde HTTP 403 con 107 bytes"
  },
  "dir_a2aregistry": {
   "avisado": false,
@@ -61,7 +63,9 @@
  },
  "tarjeta_www": {
   "avisado": false,
-  "fallos": 0
+  "desde": "2026-12-19T03:15:59Z",
+  "fallos": 1,
+  "ultimo": "la tarjeta de www responde HTTP 403"
  },
  "version": {
   "avisado": false,
