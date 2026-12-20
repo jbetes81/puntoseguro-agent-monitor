@@ -29,12 +29,16 @@ def firmar(card, claves):
         firmas.append({"protected": prot, "signature": b64(r.to_bytes(32, "big") + s.to_bytes(32, "big"))})
     c["signatures"] = firmas
     return c
-M = {"app": None, "www": None, "jwks": [JV, JN]}
+M = {"app": None, "www": None, "jwks": [JV, JN], "www403": None}
+IMU = b'{\n\t"message": "Access denied by Imunify360 bot-protection. IPs used for automation should be whitelisted"\n}'
 
 class H(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
         p = self.path
+        if p.startswith("/www/") and M["www403"] is not None:
+            b = M["www403"]; self.send_response(403); self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b); return
         o = {"/.well-known/agent-card.json": M["app"], "/www/.well-known/agent-card.json": M["www"],
              "/a2a/jwks.json": {"keys": M["jwks"]}}.get(p)
         b = json.dumps(o).encode() if o is not None else b"no"
@@ -72,6 +76,19 @@ M["www"] = firmar(BASE_CARD, [(NUEVA, JN)])
 r = www(); t("www con la clave nueva y firmas de otro arranque -> bien", r["ok"], r["detalle"])
 M["www"] = firmar(BASE_CARD, [(VIEJA, JV)])
 r = www(); t("www firmada solo con la antigua -> falla", not r["ok"], r["detalle"])
+
+print("403 en www")
+M["app"] = firmar(BASE_CARD, [(NUEVA, JN)]); M["www"] = firmar(BASE_CARD, [(NUEVA, JN)])
+M["www403"] = IMU
+rs = {x["id"]: x for x in checks.grupo_rapido()}
+t("403 de Imunify en la tarjeta de www -> no falla, queda como omitida", rs["tarjeta_www"]["ok"] and rs["tarjeta_www"]["detalle"].startswith("omitida"), rs["tarjeta_www"]["detalle"])
+t("403 de Imunify en auth.md -> no falla, queda como omitida", rs["auth_md"]["ok"] and rs["auth_md"]["detalle"].startswith("omitida"), rs["auth_md"]["detalle"])
+t("la tarjeta de app se sigue comprobando, no se omite", "omitida" not in rs["tarjeta_app"]["detalle"] and "403" not in rs["tarjeta_app"]["detalle"], rs["tarjeta_app"]["detalle"])
+M["www403"] = b'{"message": "Forbidden"}'
+rs = {x["id"]: x for x in checks.grupo_rapido()}
+t("otro 403 en www -> sí falla", not rs["tarjeta_www"]["ok"] and not rs["auth_md"]["ok"], (rs["tarjeta_www"]["detalle"], rs["auth_md"]["detalle"]))
+M["www403"] = None
+t("un 403 de Imunify en app no se omitiría (solo www)", not checks.imunify_www(BASE + "/.well-known/agent-card.json", 403, IMU) and checks.imunify_www(BASE + "/www/auth.md", 403, IMU))
 
 srv.shutdown()
 print("\nRESULTADO: %d correctas, %d fallos" % (ok, ko)); sys.exit(1 if ko else 0)

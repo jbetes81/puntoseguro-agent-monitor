@@ -66,8 +66,21 @@ def utiles(h):
     return {k: v for k, v in h.items() if k in CAB_UTILES or k == "x-error"}
 
 
-def leer_json(url, que, cache_prohibida=True):
-    st, h, b, ms = http(url)
+IMUNIFY_403 = b"Imunify360 bot-protection"
+
+
+def imunify_www(url, st, cuerpo):
+    """18/12/2026: en www (y puntoseguro.com) el WebShield de Imunify pone una comprobación anti-robot a las IP de su
+    lista gris, entre ellas muchas de AWS y Azure (los runners de GitHub). Es la protección deseada para la web; app
+    está excluida (whitelist domain). Ese 403 concreto en www no es un fallo del agente."""
+    return st == 403 and IMUNIFY_403 in (cuerpo or b"") and url.startswith(WWW + "/")
+
+
+OMITIDA_IMUNIFY = "omitida: 403 de la protección anti-robot de Imunify en www (esperado; la tarjeta canónica es la de app)"
+
+
+def leer_json(url, que, cache_prohibida=True, pre=None):
+    st, h, b, ms = pre or http(url)
     ev = dict(url=url, http=st, cabeceras=utiles(h))
     if st != 200:
         raise Fallo("%s responde HTTP %s" % (que, st or "sin respuesta"), **ev)
@@ -178,7 +191,10 @@ def grupo_rapido():
         se compara todo menos las firmas, y las firmas de www se verifican aparte (mismos kid que app, todos en el
         JWKS y al menos una firma válida por kid sobre el JSON de www)."""
         u = WWW + "/.well-known/agent-card.json"
-        w, h, _ = leer_json(u, "la tarjeta de www")
+        pre = http(u)
+        if imunify_www(u, pre[0], pre[2]):
+            return OMITIDA_IMUNIFY
+        w, h, _ = leer_json(u, "la tarjeta de www", pre=pre)
         if "card" not in ctx:
             raise Fallo("no se pudo comparar: la tarjeta de app no se ha leído", url=u, http=200)
         app = ctx["card"]
@@ -292,6 +308,8 @@ def grupo_rapido():
     def auth_md():
         u = WWW + "/auth.md"
         st, h, b, _ = http(u)
+        if imunify_www(u, st, b):
+            return OMITIDA_IMUNIFY
         if st != 200 or len(b) < 500:
             raise Fallo("auth.md responde HTTP %s con %d bytes" % (st or "sin respuesta", len(b)), url=u, http=st, cabeceras=utiles(h))
         v = ctx.get("version")
