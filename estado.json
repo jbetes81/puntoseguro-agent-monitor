@@ -9,7 +9,9 @@
  "_version": "3.20.0",
  "auth_md": {
   "avisado": false,
-  "fallos": 0
+  "desde": "2026-12-21T12:05:32Z",
+  "fallos": 1,
+  "ultimo": "auth.md no menciona la versión vigente 3.20.0"
  },
  "catalogo": {
   "avisado": false,
