@@ -1,19 +1,27 @@
 {
  "_dia_diario": "2026-12-21",
- "_ts_diario": 1797832865,
- "_turno_skill": 1997615,
- "_version": "3.19.1",
+ "_registro_pendiente": {
+  "desde": "2026-12-21T12:01:21Z",
+  "version": "3.20.0"
+ },
+ "_ts_diario": 1797854481,
+ "_turno_skill": 1997616,
+ "_version": "3.20.0",
  "auth_md": {
   "avisado": false,
   "fallos": 0
  },
  "catalogo": {
   "avisado": false,
-  "fallos": 0
+  "desde": "2026-12-21T12:01:21Z",
+  "fallos": 1,
+  "ultimo": "ai-catalog.json responde HTTP 403"
  },
  "dir_a2aregistry": {
   "avisado": false,
-  "fallos": 0
+  "desde": "2026-12-21T12:01:21Z",
+  "fallos": 1,
+  "ultimo": "A2A Registry no muestra la versión vigente 3.20.0 (se refresca sola cada 7 días; se fuerza en https://www.a2a-registry.org/console/agents: desplegar la fila del agente y refrescar)"
  },
  "dir_doubleagent": {
   "avisado": false,
@@ -77,6 +85,8 @@
  },
  "version_mcp": {
   "avisado": false,
-  "fallos": 0
+  "desde": "2026-12-21T12:01:21Z",
+  "fallos": 1,
+  "ultimo": "la tarjeta MCP responde HTTP 403"
  }
 }
