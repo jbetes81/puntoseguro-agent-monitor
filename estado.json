@@ -1,9 +1,13 @@
 {
- "_dia_diario": "2026-12-20",
- "_ts_diario": 1797746467,
- "_turno_skill": 1997591,
+ "_dia_diario": "2026-12-21",
+ "_ts_diario": 1797832865,
+ "_turno_skill": 1997592,
  "_version": "3.19.1",
  "auth_md": {
+  "avisado": false,
+  "fallos": 0
+ },
+ "catalogo": {
   "avisado": false,
   "fallos": 0
  },
@@ -32,6 +36,10 @@
   "fallos": 0
  },
  "jwks": {
+  "avisado": false,
+  "fallos": 0
+ },
+ "robots_app": {
   "avisado": false,
   "fallos": 0
  },
@@ -64,6 +72,10 @@
   "fallos": 0
  },
  "version": {
+  "avisado": false,
+  "fallos": 0
+ },
+ "version_mcp": {
   "avisado": false,
   "fallos": 0
  }
