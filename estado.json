@@ -4,7 +4,7 @@
   "desde": "2026-12-21T12:01:21Z",
   "version": "3.20.0"
  },
- "_ts_diario": 1797861937,
+ "_ts_diario": 1797865843,
  "_turno_skill": 1997628,
  "_version": "3.20.0",
  "auth_md": {
@@ -18,7 +18,7 @@
  "dir_a2aregistry": {
   "avisado": false,
   "desde": "2026-12-21T12:01:21Z",
-  "fallos": 3,
+  "fallos": 4,
   "ultimo": "A2A Registry no muestra la versión vigente 3.20.0 (se refresca sola cada 7 días; se fuerza en https://www.a2a-registry.org/console/agents: desplegar la fila del agente y refrescar)"
  },
  "dir_doubleagent": {
