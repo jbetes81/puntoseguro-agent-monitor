@@ -8,9 +8,10 @@
  "_turno_skill": 1997616,
  "_version": "3.20.0",
  "auth_md": {
-  "avisado": false,
+  "avisado": true,
+  "avisado_a": "2026-12-21T12:10:48Z",
   "desde": "2026-12-21T12:05:32Z",
-  "fallos": 1,
+  "fallos": 2,
   "ultimo": "auth.md no menciona la versión vigente 3.20.0"
  },
  "catalogo": {
